@@ -19,8 +19,7 @@
     },
     {
       "type": "installer",
-      "url": "https://static3.cdn.ubi.com/orbit/launcher_installer/UbisoftConnectInstaller.exe",
-      "sha256": null,
+      "package": "ubisoft-connect",
       "arguments": [
         "/S"
       ],

@@ -1,25 +1,40 @@
-<p align="center"><img src=".github/assets/logo.png" width="110" alt="Highball logo"></p>
-<h1 align="center">highball-db</h1>
+# Peat Compatibility
 
-The open compatibility database behind [Highball](https://github.com/gauthierpiarrette/highball):
-Windows games and launchers on Apple Silicon through Wine + DXMT / D3DMetal / DXVK,
-**as data with provenance** — verified runs, upstream reports, community consensus, and the
-kernel-anti-cheat blocklist.
+Game and launcher recipes, compatibility results and play reports for [Peat](https://github.com/MacPeat/Peat) on Apple silicon. The initial data and tools come from [Highball's open compatibility database](https://github.com/gauthierpiarrette/highball-db). The original results retain their sources and testing context.
 
-- `recipes/` — declarative install/config recipes (launchers, games, tweaks) applied by Highball
-- `db/games/` — one JSON per title: `status` ∈ `verified-local · reported-upstream · community · blocked-anticheat`, plus `provenance`; `arch` (`x64`, `x86` or `mixed`, the game's own code) where it is known, because 32-bit titles take the WoW64 path on the coming arm64 engines
-- `db/reports/` — append-only community reports, folded in from issues labeled `report-accepted`
-- `db/derived/` — **prediction layer** (ODbL): recent ProtonDB verdicts × anti-cheat knowledge → a macOS likelihood for ~12,500 more games. Predictions, never verifications.
-- `db/anticheat.json` — Mac-aware anti-cheat map for 1,166 titles, imported from [Are We Anti-Cheat Yet?](https://areweanticheatyet.com) (MIT)
-- `Scripts/` — validator, report ingester, importers (AWACY, ProtonDB dumps), static-site generator (GitHub Pages)
-- **As JSON on the web** — [gethighball.com/data/steam/&lt;appid&gt;.json](https://gethighball.com/docs/data/) returns one Steam game by app id (the whole curated entry, or its prediction, each with its licence; 404 when there is nothing), `/data/games.json` every curated entry, `/data/predictions.json` every prediction. Rebuilt on every change here.
+[Report a game or launcher](https://github.com/MacPeat/peat-compatibility/issues/new?template=report.yml) · [Browse games](db/games/) · [Browse recipes](recipes/)
 
-**Contribute:** run something through Highball, then `highball report` — it opens a pre-filled
-issue here. Or PR a recipe with the CLI output attached. Questions and quick help: the
-[Highball Discord](https://discord.gg/WnyYpXuf67). Almost everything here is CC0: use it in your
-own launcher, wiki, or even with CrossOver.
+| Directory | Contents |
+| --- | --- |
+| [recipes](recipes/) | Configuration steps for games, launchers and Windows dependencies |
+| [db/games](db/games/) | One curated entry per title with evidence and known issues |
+| [db/reports](db/reports/) | Individual play reports, stored as JSON Lines |
+| [db/derived](db/derived/) | Compatibility predictions derived from ProtonDB |
+| [db/anticheat.json](db/anticheat.json) | Anti-cheat information with its [source notice](db/anticheat.LICENSE) |
 
-**Licensing, precisely:** curated game data, recipes and reports are **CC0-1.0**.
-`db/derived/` (the ProtonDB-derived predictions) is **ODbL-1.0** and must keep its attribution —
-see `db/derived/LICENSE`. `db/anticheat.json` derives from AreWeAntiCheatYet and keeps its **MIT**
-notice in `db/anticheat.LICENSE`.
+## Contribute a recipe
+
+Use the existing game ID and record what you tested. A recipe's `engine` and optional `previewRoute.engine` select profiles from [Peat Catalog](https://github.com/MacPeat/peat-catalog). An installer step selects a [catalog package](https://github.com/MacPeat/peat-catalog/blob/main/packages/installers.json) by ID. A simplified Steam step looks like this.
+
+```json
+{ "type": "installer", "package": "steam", "label": "SteamSetup", "arguments": ["/S"] }
+```
+
+The catalog owns download URLs and checksums. Peat resolves those references before bundling recipes. When importing a new upstream recipe, move any new installer sources to the catalog first. A report or a `lastVerified` entry can describe a custom runtime, even if Peat does not offer it for installation.
+
+## Validate changes
+
+Run from the root of this repository with Python 3.
+
+```sh
+python3 Scripts/validate-db.py
+python3 Scripts/test-ingest.py
+```
+
+Use `python3 Scripts/validate-db.py --catalog ../peat-catalog` to check active profile and installer references. CI uses the catalog revision recorded in [ci.yml](.github/workflows/ci.yml). Update that revision when a recipe needs a newer catalog.
+
+Reports imported from Highball without a `repository` field refer to `gauthierpiarrette/highball-db`. New records include the repository, so the two projects can use the same issue number independently. Preserve the existing rows when updating a game.
+
+## Data licenses
+
+Curated game data, recipes and reports are [CC0-1.0](LICENSE). Predictions in [db/derived](db/derived/LICENSE) carry ODbL-1.0 terms and attribution. Anti-cheat data from [Are We Anti-Cheat Yet?](https://areweanticheatyet.com/) retains its [MIT notice](db/anticheat.LICENSE).

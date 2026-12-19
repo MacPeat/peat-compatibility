@@ -12,5 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 Scripts/validate-db.py
+      - name: Check out the supported Peat catalog
+        uses: actions/checkout@v4
+        with:
+          repository: MacPeat/peat-catalog
+          ref: 07f9aea75011f11c02516ab334091a6c7a62f759
+          path: .catalog
+          persist-credentials: false
+      - run: python3 Scripts/validate-db.py --catalog .catalog
       - run: python3 Scripts/test-ingest.py

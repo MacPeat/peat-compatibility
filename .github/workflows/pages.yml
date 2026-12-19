@@ -9,6 +9,8 @@ permissions:
   id-token: write
 jobs:
   build:
+    # The inherited redirect and website dispatch belong only to upstream.
+    if: github.repository == 'gauthierpiarrette/highball-db'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

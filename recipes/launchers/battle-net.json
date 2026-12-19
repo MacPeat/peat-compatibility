@@ -19,8 +19,7 @@
     },
     {
       "type": "installer",
-      "url": "https://downloader.battle.net/download/getInstaller?os=win&installer=Battle.net-Setup.exe",
-      "sha256": null,
+      "package": "battle-net",
       "arguments": [
         "--lang=enUS",
         "--installpath=C:\\Program Files (x86)\\Battle.net"

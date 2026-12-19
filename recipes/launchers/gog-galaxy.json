@@ -13,8 +13,7 @@
     },
     {
       "type": "installer",
-      "url": "https://content-system.gog.com/open_link/download?path=/open/galaxy/client/setup_galaxy_2.1.6.29.exe",
-      "sha256": "c2888e0a1425823e47ed04c26e2d3c81cb14564a8e92d9c9628c3ed77a9d87bc",
+      "package": "gog-galaxy",
       "arguments": [
         "/VERYSILENT",
         "/NORESTART",

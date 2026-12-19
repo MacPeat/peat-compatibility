@@ -14,8 +14,7 @@
     },
     {
       "type": "installer",
-      "url": "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe",
-      "sha256": null,
+      "package": "steam",
       "arguments": [
         "/S"
       ],

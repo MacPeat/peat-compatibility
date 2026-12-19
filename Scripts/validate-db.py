@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Validate every db/games entry and recipes/*.json against the schema rules CI enforces."""
-import re, json, sys, glob
+import argparse, re, json, sys, glob
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--catalog", type=Path, help="check installable references against a Peat catalog checkout")
+catalog = parser.parse_args().catalog
+if catalog:
+    installers = json.loads((catalog / "packages/installers.json").read_text())
+    profiles = {p.stem for p in (catalog / "profiles").glob("*.json")}
 
 STATUSES = {"verified-local", "reported-upstream", "community", "blocked-anticheat", "blocked-publisher"}
 RENDERERS = {"wined3d", "dxmt", "d3dmetal", "dxvk", "vkd3d", None}
@@ -81,6 +89,22 @@ for f in glob.glob("recipes/*/*.json"):
     if d.get("kind") not in ("launcher", "game", "tweak"): errors.append(f"{f}: bad kind")
     if not isinstance(d.get("steps"), list) or not d["steps"]: errors.append(f"{f}: steps missing")
     recipe_engines[d.get("id")] = d.get("engine")
+    # A recorded result can mention a custom or retired build. Only active
+    # installation instructions have to resolve in the catalog.
+    for route in [d, d.get("previewRoute") or {}]:
+        engine = route.get("engine")
+        if catalog and engine is not None and engine not in profiles:
+            errors.append(f"{f}: unknown profile {engine}")
+        for step in route.get("steps") or []:
+            if step.get("type") != "installer":
+                continue
+            key = step.get("package")
+            if "url" in step or "sha256" in step:
+                errors.append(f"{f}: installer URLs and checksums belong in peat-catalog")
+            if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", key):
+                errors.append(f"{f}: installer needs a package ID")
+            elif catalog and key not in installers:
+                errors.append(f"{f}: unknown installer {key}")
     # The app decodes minMemoryGB as an integer; anything else makes the whole recipe undecodable, and a recipe the
     # app cannot decode is dropped silently (Play would launch the game without it).
     if "minMemoryGB" in d and not (type(d["minMemoryGB"]) is int and d["minMemoryGB"] > 0):

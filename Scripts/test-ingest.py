@@ -26,7 +26,8 @@ def sandbox():
 
 def run(box, body, num, title, user="tester", created="2026-09-01T12:00:00Z"):
     env = {**os.environ, "BODY": body, "NUM": str(num), "TITLE": title,
-           "USER": user, "CREATED": created, "RUNNER_TEMP": box}
+           "USER": user, "CREATED": created, "RUNNER_TEMP": box,
+           "GITHUB_REPOSITORY": "MacPeat/peat-compatibility"}
     env.pop("GITHUB_OUTPUT", None)
     p = subprocess.run([sys.executable, SCRIPT], cwd=box, env=env,
                        capture_output=True, text=True)
@@ -82,6 +83,21 @@ outcome, _, _ = run(box, f["body"], 5, f["title"], f["user"], f["created"])
 check("second label is DUPLICATE", outcome, "DUPLICATE")
 lines = open(os.path.join(box, "db", "reports", "beamng-drive.jsonl")).read().strip().splitlines()
 check("still one record", len(lines), 1)
+shutil.rmtree(box)
+
+print("== issue numbers are scoped to a repository ==")
+box = sandbox()
+path = os.path.join(box, "db", "reports", "beamng-drive.jsonl")
+with open(path, "w") as records:
+    records.write(json.dumps({"issue": 5}) + "\n")
+f = fixture(5)
+outcome, _, _ = run(box, f["body"], 5, f["title"])
+check("Highball #5 and Peat #5 are independent", outcome, "WROTE")
+with open(path) as records:
+    rows = [json.loads(line) for line in records]
+check("original row preserved", rows[0], {"issue": 5})
+check("new row carries its repository", rows[-1].get("repository"), "MacPeat/peat-compatibility")
+check("Peat #5 is deduplicated", run(box, f["body"], 5, f["title"])[0], "DUPLICATE")
 shutil.rmtree(box)
 
 print("== the join bug: filename must be the game id, not the issue title ==")

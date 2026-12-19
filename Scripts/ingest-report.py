@@ -27,6 +27,9 @@ Inventing the distinction would only make the bot sound more certain than it is.
 import glob, json, os, re, sys
 
 REPORTS, GAMES = "db/reports", "db/games"
+# Existing records predate the fork. Never reuse their issue numbers as Peat's.
+UPSTREAM = "gauthierpiarrette/highball-db"
+REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "MacPeat/peat-compatibility")
 RENDERERS = {"d3dmetal", "dxmt", "dxvk", "vkd3d", "wined3d"}
 # "no response" is what the issue form writes under a field left empty ("_No response_",
 # underscores stripped by clean()); it was stored as the answer in 24 reports until 2026-10-17.
@@ -278,8 +281,7 @@ def extract(body):
 
 
 def already_ingested(num):
-    """Dedupe on the issue number, before extraction. Re-labelling must be a no-op:
-    the maintainer hand-entered #5 and #6, and a second add would double-count them."""
+    """A second label on the same repository and issue must be a no-op."""
     for f in sorted(glob.glob(f"{REPORTS}/*.jsonl")):
         for i, line in enumerate(open(f), 1):
             if not line.strip():
@@ -288,7 +290,8 @@ def already_ingested(num):
                 rec = json.loads(line)
             except json.JSONDecodeError as e:
                 sys.exit(f"{f}:{i} is not valid JSON ({e}); refusing to append")
-            if rec.get("issue") is not None and int(rec["issue"]) == num:
+            if (rec.get("repository", UPSTREAM).casefold() == REPOSITORY.casefold()
+                    and rec.get("issue") is not None and int(rec["issue"]) == num):
                 return f
     return None
 
@@ -386,7 +389,7 @@ def main():
 
     fields, asks = extract(body)
     name = find_label(strip_code(body), ["Game or launcher", "Game title", "Game", "Title"])
-    rec = {"issue": num, "user": user, "date": created,
+    rec = {"repository": REPOSITORY, "issue": num, "user": user, "date": created,
            "title": name if answered(name) else next((c for c in tried if norm(c) in key), titles[gid]),
            "game_id": gid, "resolved_via": via, **fields, "ingested_by": "workflow"}
 

@@ -15,7 +15,6 @@ jobs:
     permissions:
       contents: write
       issues: write
-      actions: write
     steps:
       - uses: actions/checkout@v4
 
@@ -49,7 +48,7 @@ jobs:
           # build-site.py is the only thing that reads db/reports end to end, so running
           # it here catches a record that parses but breaks the site. site/ is ignored.
           python3 Scripts/build-site.py >/dev/null
-          git config user.name highball-bot
+          git config user.name peat-bot
           git config user.email bot@users.noreply.github.com
           git add db/reports
           if git diff --cached --quiet; then
@@ -68,15 +67,3 @@ jobs:
           [ -f "$RUNNER_TEMP/comment.md" ] || exit 0
           gh issue comment "${{ github.event.issue.number }}" \
             --repo "${{ github.repository }}" --body-file "$RUNNER_TEMP/comment.md"
-
-      - name: Ask the site to rebuild
-        if: steps.parse.outputs.outcome == 'WROTE'
-        # The record is already committed above; a failed dispatch only delays the site,
-        # which rebuilds on its own schedule anyway (GitHub answered HTTP 500 twice, 2026-09-13).
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # A push made with GITHUB_TOKEN raises no push event, so pages.yml would not
-          # run on its own and the record would be right in git but stale on the site.
-          gh workflow run pages.yml --ref main
