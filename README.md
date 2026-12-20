@@ -24,7 +24,17 @@ The catalog owns download URLs and checksums. Peat resolves those references bef
 
 ## Validate changes
 
-Run from the root of this repository with Python 3.
+The Swift package exposes `CompatibilityResources.games` and `CompatibilityResources.recipes` through the `PeatCompatibility` library. Its resource bundle contains the curated game rows and recipe directories. Raw reports, predictions, site output and management scripts stay outside it. Run the package tests with Xcode or Swift 5.10 or later.
+
+```sh
+swift test
+```
+
+Publish changes as semantic version tags. Peat pins the chosen version in Xcode's `Package.resolved`. To test unpublished changes, add this checkout to the app project as a local package override and run Peat's tests.
+
+### Report maintenance
+
+The independent contributor and report ingestion tools use Python 3. They run outside the app build.
 
 ```sh
 python3 Scripts/validate-db.py

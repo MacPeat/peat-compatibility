@@ -1,0 +1,74 @@
+import Foundation
+import PeatCompatibility
+import XCTest
+
+final class CompatibilityTests: XCTestCase {
+    private func files(_ directory: URL) throws -> [URL] {
+        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }
+        XCTAssertFalse(files.isEmpty, directory.path)
+        return files
+    }
+
+    private struct Game: Decodable {
+        let id, title, status: String
+        let steam_appid: Int?
+        let lastVerified: String?
+        let renderer: String?
+        let verified: [String: String]?
+        let knownIssues: [Issue]?
+        struct Issue: Decodable {
+            let symptom: String
+            let fixedIn: String?
+        }
+    }
+
+    private struct Recipe: Decodable {
+        let id, kind: String
+        let engine: String?
+        let steps: [Step]
+        let previewRoute: Preview?
+        struct Preview: Decodable {
+            let steps: [Step]?
+        }
+        struct Step: Decodable {
+            let type: String
+            let package, url, sha256: String?
+        }
+    }
+
+    func testBundleContent() throws {
+        let root = try CompatibilityResources.games.deletingLastPathComponent()
+        for excluded in ["reports", "derived", "Scripts", "site", "anticheat.json"] {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(excluded).path))
+        }
+        var recipes: [String: Recipe] = [:]
+        let decoder = JSONDecoder()
+        for kind in ["game", "launcher", "tweak"] {
+            for file in try files(CompatibilityResources.recipes.appendingPathComponent(kind + "s")) {
+                let recipe = try decoder.decode(Recipe.self, from: Data(contentsOf: file))
+                XCTAssertEqual(recipe.kind, kind, file.path)
+                XCTAssertEqual(file.lastPathComponent, recipe.id + ".json")
+                XCTAssertFalse(recipe.steps.isEmpty, recipe.id)
+                XCTAssertNil(recipes.updateValue(recipe, forKey: recipe.id.lowercased()), recipe.id)
+                for step in recipe.steps + (recipe.previewRoute?.steps ?? []) where step.type == "installer" {
+                    XCTAssertFalse((step.package ?? "").isEmpty, recipe.id)
+                    XCTAssertNil(step.url, recipe.id)
+                    XCTAssertNil(step.sha256, recipe.id)
+                }
+            }
+        }
+        var appIDs = Set<Int>()
+        for file in try files(CompatibilityResources.games) {
+            let game = try decoder.decode(Game.self, from: Data(contentsOf: file))
+            XCTAssertEqual(file.lastPathComponent, game.id + ".json")
+            XCTAssertFalse(game.title.isEmpty)
+            if let appID = game.steam_appid { XCTAssertTrue(appIDs.insert(appID).inserted, game.id) }
+            if game.status == "verified-local" { XCTAssertNotNil(game.lastVerified, game.id) }
+            if game.status.hasPrefix("blocked-") { XCTAssertNil(game.renderer, game.id) }
+            for issue in game.knownIssues ?? [] {
+                if let engine = issue.fixedIn { XCTAssertEqual(recipes[game.id]?.engine, engine, game.id) }
+            }
+        }
+    }
+}
