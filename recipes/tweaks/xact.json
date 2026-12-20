@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "xact",
   "kind": "tweak",
   "title": "Microsoft XAudio 2.7 and XACT (32-bit)",

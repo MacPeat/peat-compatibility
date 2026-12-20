@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "battle-net",
   "kind": "launcher",
   "flaky": {

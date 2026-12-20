@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "physx",
   "kind": "tweak",
   "title": "NVIDIA PhysX System Software (legacy PhysX 2.x)",

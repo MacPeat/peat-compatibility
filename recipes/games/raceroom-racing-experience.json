@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "raceroom-racing-experience",
   "kind": "game",
   "title": "RaceRoom newer Direct3D 9 layer",

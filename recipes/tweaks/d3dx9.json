@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "d3dx9",
   "kind": "tweak",
   "title": "Microsoft D3DX9 (Direct3D 9 helper libraries)",

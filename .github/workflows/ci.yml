@@ -19,12 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check out the supported Peat catalog
+      - name: Check out the supported Peat catalog and recipe schema
         uses: actions/checkout@v4
         with:
-          repository: MacPeat/peat-catalog
-          ref: e95b2f9eb5bb01b335692eff57124fd4821de25b
-          path: .catalog
+          repository: MacPeat/Peat
+          ref: ae40724ce54d8079ff29142c5b5a88f31e0e5da2
+          path: .peat
+          sparse-checkout: |
+            Packages/PeatCatalog
+            schemas
           persist-credentials: false
-      - run: python3 Scripts/validate-db.py --catalog .catalog
+      - name: Validate recipe v1 files
+        run: >-
+          npm exec --yes --ignore-scripts --package=ajv-cli@5.0.0 --
+          ajv validate --spec=draft2020 -s .peat/schemas/recipe-v1.schema.json -d "recipes/*/*.json"
+      - run: python3 Scripts/validate-db.py --catalog .peat/Packages/PeatCatalog
       - run: python3 Scripts/test-ingest.py

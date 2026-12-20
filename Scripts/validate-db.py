@@ -4,7 +4,7 @@ import argparse, re, json, sys, glob
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--catalog", type=Path, help="check installable references against a Peat catalog checkout")
+parser.add_argument("--catalog", type=Path, help="check installable references against Peat/Packages/PeatCatalog")
 catalog = parser.parse_args().catalog
 if catalog:
     installers = json.loads((catalog / "packages/installers.json").read_text())
@@ -83,10 +83,24 @@ for f in glob.glob("db/games/*.json"):
     seen_appids[a] = f
 
 recipe_engines = {}
+recipe_kinds = {}
+recipe_requirements = {}
 for f in glob.glob("recipes/*/*.json"):
     if f.endswith("LICENSE"): continue
     d = json.load(open(f))
-    if d.get("kind") not in ("launcher", "game", "tweak"): errors.append(f"{f}: bad kind")
+    if type(d.get("schemaVersion")) is not int or d["schemaVersion"] != 1:
+        errors.append(f"{f}: expected recipe schemaVersion 1")
+    if d.get("kind") not in ("launcher", "game", "tweak") or d["kind"] + "s" != Path(f).parent.name:
+        errors.append(f"{f}: kind must match directory")
+    key = Path(f).stem
+    if key != d.get("id") or key in recipe_kinds:
+        errors.append(f"{f}: expected a unique recipe ID matching the file name")
+    recipe_kinds[key] = d.get("kind")
+    requires = d.get("requires", [])
+    if not isinstance(requires, list) or not all(isinstance(item, str) for item in requires):
+        errors.append(f"{f}: requires must be a list of recipe IDs")
+    else:
+        recipe_requirements[key] = requires
     if not isinstance(d.get("steps"), list) or not d["steps"]: errors.append(f"{f}: steps missing")
     recipe_engines[d.get("id")] = d.get("engine")
     # A recorded result can mention a custom or retired build. Only active
@@ -100,7 +114,7 @@ for f in glob.glob("recipes/*/*.json"):
                 continue
             key = step.get("package")
             if "url" in step or "sha256" in step:
-                errors.append(f"{f}: installer URLs and checksums belong in peat-catalog")
+                errors.append(f"{f}: installer URLs and checksums belong in Peat/Packages/PeatCatalog")
             if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", key):
                 errors.append(f"{f}: installer needs a package ID")
             elif catalog and key not in installers:
@@ -116,6 +130,11 @@ for f in glob.glob("recipes/*/*.json"):
     if lv is not None:
         if not isinstance(lv, dict) or not all(isinstance(lv.get(k), str) and lv.get(k) for k in ("date", "engine", "macos", "chip", "result")):
             errors.append(f"{f}: recipe lastVerified must be null or an object with string date, engine, macos, chip, result")
+
+for key, requires in recipe_requirements.items():
+    for other in requires:
+        if other == key or recipe_kinds.get(other) not in ("launcher", "tweak"):
+            errors.append(f"{key}: expected a built-in launcher or tweak dependency, got {other!r}")
 
 # A fix that lives in an engine only reaches people if a recipe names that engine: Highball offers
 # a required engine at Play time, and otherwise the owner has to find "Update engine" in Settings.

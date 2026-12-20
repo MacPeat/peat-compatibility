@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "concrt140-native",
   "kind": "tweak",
   "title": "Microsoft's Concurrency Runtime",

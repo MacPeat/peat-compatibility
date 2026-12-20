@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "vcrun2022",
   "kind": "tweak",
   "title": "Visual C++ runtimes (2015-2026)",

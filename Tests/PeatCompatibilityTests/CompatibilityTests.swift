@@ -24,6 +24,7 @@ final class CompatibilityTests: XCTestCase {
     }
 
     private struct Recipe: Decodable {
+        let schemaVersion: Int
         let id, kind: String
         let engine, gameRenderer: String?
         let steps: [Step]
@@ -48,12 +49,13 @@ final class CompatibilityTests: XCTestCase {
         for kind in ["game", "launcher", "tweak"] {
             for file in try files(CompatibilityResources.recipes.appendingPathComponent(kind + "s")) {
                 let recipe = try decoder.decode(Recipe.self, from: Data(contentsOf: file))
+                XCTAssertEqual(recipe.schemaVersion, 1, file.path)
                 XCTAssertEqual(recipe.kind, kind, file.path)
                 XCTAssertEqual(file.lastPathComponent, recipe.id + ".json")
                 XCTAssertFalse(recipe.steps.isEmpty, recipe.id)
                 for mode in [recipe.gameRenderer, recipe.previewRoute?.gameRenderer].compactMap({ $0 }) {
                     XCTAssertEqual(kind, "game", recipe.id)
-                    XCTAssertTrue(["dxmt", "d3dmetal", "dxvk", "vkd3d", "wined3d"].contains(mode), recipe.id)
+                    XCTAssertTrue(["dxmt", "d3dmetal", "dxvk", "vkd3d", "wined3d", "mullion", "winemetalgl"].contains(mode), recipe.id)
                     let row = try CompatibilityResources.games.appending(path: recipe.id + ".json")
                     XCTAssertEqual(try decoder.decode(Game.self, from: Data(contentsOf: row)).id, recipe.id)
                 }

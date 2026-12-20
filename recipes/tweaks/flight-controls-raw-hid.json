@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "flight-controls-raw-hid",
   "kind": "tweak",
   "title": "Flight controls as on Windows",

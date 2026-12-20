@@ -14,13 +14,15 @@ Game and launcher recipes, compatibility results and play reports for [Peat](htt
 
 ## Contribute a recipe
 
-Use the existing game ID and record what you tested. A recipe's `engine` and optional `previewRoute.engine` select profiles from [Peat Catalog](https://github.com/MacPeat/peat-catalog). An installer step selects a [catalog package](https://github.com/MacPeat/peat-catalog/blob/main/packages/installers.json) by ID. A simplified Steam step looks like this.
+Use the [Peat recipe v1 schema](https://github.com/MacPeat/Peat/blob/ae40724ce54d8079ff29142c5b5a88f31e0e5da2/schemas/recipe-v1.schema.json). Start with **Settings → Recipes → … → Export Recipe…** or `peat recipe export <id>`. Keep `"schemaVersion": 1` and the existing game ID. Record what you tested. Validate the file with `peat recipe validate <file.json>` and review it in [Peat’s import flow](https://github.com/MacPeat/Peat/blob/ae40724ce54d8079ff29142c5b5a88f31e0e5da2/docs/recipe.md) before submitting it.
+
+The recipe’s `engine` and optional `previewRoute.engine` select profiles in [Peat’s local Swift package](https://github.com/MacPeat/Peat/tree/ae40724ce54d8079ff29142c5b5a88f31e0e5da2/Packages/PeatCatalog). An installer step selects a [catalog package](https://github.com/MacPeat/Peat/blob/ae40724ce54d8079ff29142c5b5a88f31e0e5da2/Packages/PeatCatalog/packages/installers.json) by ID. A simplified Steam step looks like this.
 
 ```json
 { "type": "installer", "package": "steam", "label": "SteamSetup", "arguments": ["/S"] }
 ```
 
-The catalog owns download URLs and checksums. Peat resolves those references before bundling recipes. When importing a new upstream recipe, move any new installer sources to the catalog first. A report or a `lastVerified` entry can describe a custom runtime, even if Peat does not offer it for installation.
+The catalog owns download URLs and checksums. Peat resolves those references in memory when it loads a recipe. When importing a new upstream recipe, move any new installer sources to the catalog first. A report or a `lastVerified` entry can describe a custom runtime, even if Peat does not offer it for installation.
 
 ### Choose a graphics mode for one game
 
@@ -47,7 +49,12 @@ python3 Scripts/validate-db.py
 python3 Scripts/test-ingest.py
 ```
 
-Use `python3 Scripts/validate-db.py --catalog ../peat-catalog` to check active profile and installer references. CI uses the catalog revision recorded in [ci.yml](.github/workflows/ci.yml). Update that revision when a recipe needs a newer catalog.
+To check the schema and active references locally, check out Peat alongside this repository and run the following commands. CI pins the supported Peat commit in [ci.yml](.github/workflows/ci.yml). Update it when adopting a new catalog entry or schema.
+
+```sh
+npm exec --yes --ignore-scripts --package=ajv-cli@5.0.0 -- ajv validate --spec=draft2020 -s ../Peat/schemas/recipe-v1.schema.json -d "recipes/*/*.json"
+python3 Scripts/validate-db.py --catalog ../Peat/Packages/PeatCatalog
+```
 
 Reports imported from Highball without a `repository` field refer to `gauthierpiarrette/highball-db`. New records include the repository, so the two projects can use the same issue number independently. Preserve the existing rows when updating a game.
 

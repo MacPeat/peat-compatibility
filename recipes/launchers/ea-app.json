@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "ea-app",
   "kind": "launcher",
   "flaky": {

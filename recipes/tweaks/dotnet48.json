@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "dotnet48",
   "kind": "tweak",
   "title": ".NET Framework 4.8",
