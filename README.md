@@ -22,6 +22,12 @@ Use the existing game ID and record what you tested. A recipe's `engine` and opt
 
 The catalog owns download URLs and checksums. Peat resolves those references before bundling recipes. When importing a new upstream recipe, move any new installer sources to the catalog first. A report or a `lastVerified` entry can describe a custom runtime, even if Peat does not offer it for installation.
 
+### Choose a graphics mode for one game
+
+Set `gameRenderer` on a `"kind": "game"` recipe whose `id` matches the game record. Pick a mode the selected profile supports (`dxmt`, `d3dmetal`, `dxvk`, `vkd3d` or `wined3d`). A one-time launch choice takes precedence, followed by the player's **Mode for this game** setting, then the recipe. A game with `nativeVulkan` set to `true` ignores this field. Reapply the recipe without `gameRenderer` to clear its choice.
+
+The top-level `renderer` suggests an environment default. Omit the `renderer` step for a game-only fix because that step changes the entire environment.
+
 ## Validate changes
 
 The Swift package exposes `CompatibilityResources.games` and `CompatibilityResources.recipes` through the `PeatCompatibility` library. Its resource bundle contains the curated game rows and recipe directories. Raw reports, predictions, site output and management scripts stay outside it. Run the package tests on macOS 27 or later with Xcode 27. The package uses Swift 6 language mode with full concurrency checking.

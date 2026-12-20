@@ -25,10 +25,11 @@ final class CompatibilityTests: XCTestCase {
 
     private struct Recipe: Decodable {
         let id, kind: String
-        let engine: String?
+        let engine, gameRenderer: String?
         let steps: [Step]
         let previewRoute: Preview?
         struct Preview: Decodable {
+            let gameRenderer: String?
             let steps: [Step]?
         }
         struct Step: Decodable {
@@ -50,6 +51,12 @@ final class CompatibilityTests: XCTestCase {
                 XCTAssertEqual(recipe.kind, kind, file.path)
                 XCTAssertEqual(file.lastPathComponent, recipe.id + ".json")
                 XCTAssertFalse(recipe.steps.isEmpty, recipe.id)
+                for mode in [recipe.gameRenderer, recipe.previewRoute?.gameRenderer].compactMap({ $0 }) {
+                    XCTAssertEqual(kind, "game", recipe.id)
+                    XCTAssertTrue(["dxmt", "d3dmetal", "dxvk", "vkd3d", "wined3d"].contains(mode), recipe.id)
+                    let row = try CompatibilityResources.games.appending(path: recipe.id + ".json")
+                    XCTAssertEqual(try decoder.decode(Game.self, from: Data(contentsOf: row)).id, recipe.id)
+                }
                 XCTAssertNil(recipes.updateValue(recipe, forKey: recipe.id.lowercased()), recipe.id)
                 for step in recipe.steps + (recipe.previewRoute?.steps ?? []) where step.type == "installer" {
                     XCTAssertFalse((step.package ?? "").isEmpty, recipe.id)

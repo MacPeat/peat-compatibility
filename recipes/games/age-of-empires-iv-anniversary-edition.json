@@ -1,0 +1,22 @@
+{
+  "id": "age-of-empires-iv-anniversary-edition",
+  "title": "Age of Empires IV: Anniversary Edition",
+  "kind": "game",
+  "optIn": true,
+  "requires": [
+    "steam"
+  ],
+  "gameRenderer": "d3dmetal",
+  "engine": "x64-crossover26.3-aoe4-gptk4-r8",
+  "steps": [
+    {
+      "type": "environment",
+      "name": "HB_AOE4",
+      "value": "1"
+    },
+    {
+      "type": "note",
+      "text": "Use the AoE IV r8 (GPTK 4.0 beta 3) profile with Rosetta on macOS 27 or later. This fix requests D3DMetal and sets HB_AOE4=1 only for Age of Empires IV. If you have chosen a different graphics mode for this game, select D3DMetal or the game fix under Game settings → Mode for this game. DXMT was reported to show no image."
+    }
+  ]
+}

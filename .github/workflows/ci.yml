@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: MacPeat/peat-catalog
-          ref: 07f9aea75011f11c02516ab334091a6c7a62f759
+          ref: 4ee2d007941e196cee1ea6b3a6481e5e755c137d
           path: .catalog
           persist-credentials: false
       - run: python3 Scripts/validate-db.py --catalog .catalog
