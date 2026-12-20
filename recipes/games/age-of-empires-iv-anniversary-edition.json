@@ -15,8 +15,13 @@
       "value": "1"
     },
     {
+      "type": "environment",
+      "name": "ROSETTA_ADVERTISE_AVX",
+      "value": "1"
+    },
+    {
       "type": "note",
-      "text": "Use Wine 11.0 (CrossOver 26.3) r36 with D3DMetal 4.0 beta 3 and Rosetta on macOS 27 or later. This fix requests D3DMetal and sets HB_AOE4=1 only for Age of Empires IV. If you have chosen a different graphics mode for this game, select D3DMetal or the game fix under Game settings → Mode for this game. DXMT was reported to show no image."
+      "text": "Use Wine 11.0 (CrossOver 26.3) r36 or later with Rosetta on macOS 27 or later. This fix requests D3DMetal, advertises AVX through Rosetta and sets HB_AOE4=1 for Age of Empires IV only. You can leave the environment’s AVX switch off. If you have chosen a different graphics mode for this game, select D3DMetal or the game fix under Game settings → Mode for this game. DXMT was reported to show no image."
     }
   ]
 }
