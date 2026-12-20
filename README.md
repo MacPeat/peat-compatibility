@@ -24,7 +24,7 @@ The catalog owns download URLs and checksums. Peat resolves those references bef
 
 ## Validate changes
 
-The Swift package exposes `CompatibilityResources.games` and `CompatibilityResources.recipes` through the `PeatCompatibility` library. Its resource bundle contains the curated game rows and recipe directories. Raw reports, predictions, site output and management scripts stay outside it. Run the package tests with Xcode or Swift 5.10 or later.
+The Swift package exposes `CompatibilityResources.games` and `CompatibilityResources.recipes` through the `PeatCompatibility` library. Its resource bundle contains the curated game rows and recipe directories. Raw reports, predictions, site output and management scripts stay outside it. Run the package tests on macOS 27 or later with Xcode 27. The package uses Swift 6 language mode with full concurrency checking.
 
 ```sh
 swift test
