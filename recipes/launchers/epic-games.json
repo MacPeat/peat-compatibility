@@ -3,12 +3,10 @@
   "id": "epic-games",
   "kind": "launcher",
   "title": "Epic Games Launcher",
-  "renderer": "dxmt",
+  "flaky": {
+    "reason": "The launcher can open, but installing games in it may fail with permission error DP-07. Use Connect Epic account in Peat to install games directly with Legendary."
+  },
   "steps": [
-    {
-      "type": "sync",
-      "sync": "none"
-    },
     {
       "type": "installer",
       "package": "epic-games",
@@ -25,30 +23,33 @@
         "arguments": [
           "-SkipBuildPatchPrereq"
         ],
-        "environment": {},
+        "environment": {
+          "WINEMSYNC": "0",
+          "WINEESYNC": "0"
+        },
         "renderer": "dxvk"
       }
     },
     {
       "type": "note",
-      "text": "MSI installs silently via msiexec /i ... /qn. The launcher UI is heavy CEF; first start takes minutes. -SkipBuildPatchPrereq avoids a prerequisite loop under Wine."
+      "text": "First launch can take several minutes. If Epic closes after an update, open it again from Launchers. If a game installation fails with DP-07, use Connect Epic account in Peat to install it with Legendary."
     }
   ],
   "knownIssues": [
     {
       "symptom": "Launcher window is solid black",
       "cause": "Epic's embedded Chromium webview renders black under DXMT",
-      "fix": "the launcher pin now runs under DXVK (games in the bottle still use the bottle's renderer)"
+      "fix": "The launcher uses DXVK. Games keep their own renderer settings."
     },
     {
       "symptom": "Launcher downloads its own update, then closes and nothing happens",
       "cause": "Epic's self-update restart doesn't survive Wine",
-      "fix": "open Epic again from the bottle; it resumes where it left off"
+      "fix": "Open Epic again from Launchers to resume the update."
     },
     {
       "symptom": "Installing any game fails with 'You do not have permission to install to...' (DP-07), regardless of folder",
       "cause": "Epic audits Windows file permissions after its helper grants them and Wine cannot satisfy the audit (log shows 'Authorize success without gaining access'); no install folder avoids it",
-      "fix": "none inside the launcher; a direct install path for Epic games (Legendary-style) is planned, tracked in highball issue 14"
+      "fix": "Select Connect Epic account in Peat and install the game directly with Legendary."
     }
   ],
   "lastVerified": {
@@ -57,9 +58,5 @@
     "macos": "14.6",
     "chip": "Apple M1 Pro",
     "result": "launcher UI renders correctly with the DXVK pin (black under DXMT); self-update downloads and applies but needs a manual relaunch; game-install DP-07 not yet reproduced locally"
-  },
-  "blocked": {
-    "reason": "The Epic launcher's installer audits Windows ACLs that Wine doesn't persist, so its install flow can't complete. Use 'Connect Epic account' in Highball instead: installs go through the open source Legendary client and skip the launcher entirely.",
-    "tracking": "https://github.com/gauthierpiarrette/highball/issues/14"
   }
 }
