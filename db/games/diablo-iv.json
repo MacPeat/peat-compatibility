@@ -1,0 +1,24 @@
+{
+  "id": "diablo-iv",
+  "title": "Diablo IV",
+  "steam_appid": 2344520,
+  "status": "community",
+  "renderer": null,
+  "anticheat": null,
+  "provenance": "A player reported working gameplay in CrossOver 26.3. On 2026-12-23 Peat started the Battle.net edition automatically after an update. A separate signed-out test with the updated recipe reached the game window on an Apple M2 Max with macOS 27.3, Wine 11 r39, Windows 10, D3DMetal 4.0b4 and MSync. Gameplay in Peat has not been verified.",
+  "notes": "Press Play on Diablo IV in Peat. Peat waits for Battle.net to finish signing in and checking for updates before sending Play. The recipe uses D3DMetal and its matching shared library, enables AVX through Rosetta and disables Wine’s fiber mirror for this game.",
+  "knownIssues": [
+    {
+      "symptom": "Battle.net says Diablo IV is running but no game window appears. Other Mac apps may also stall.",
+      "fix": "Stop Diablo IV and quit Battle.net. Once macOS responds, press Play in Peat with the updated Diablo IV recipe. It sets HB_FIBER_MIRROR=0 before the game starts."
+    },
+    {
+      "symptom": "Battle.net shows a blank login window or crashes in libcef before the game starts.",
+      "fix": "Stop the environment once, then reopen Battle.net with the updated launcher settings."
+    }
+  ],
+  "launchArgs": null,
+  "lastVerified": null,
+  "verified": null,
+  "arch": "mixed"
+}

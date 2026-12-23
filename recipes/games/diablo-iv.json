@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "diablo-iv",
+  "kind": "game",
+  "title": "Diablo IV",
+  "requires": [
+    "battle-net"
+  ],
+  "gameRenderer": "d3dmetal",
+  "steps": [
+    {
+      "type": "environment",
+      "name": "HB_FIBER_MIRROR",
+      "value": "0"
+    },
+    {
+      "type": "environment",
+      "name": "ROSETTA_ADVERTISE_AVX",
+      "value": "1"
+    },
+    {
+      "type": "environment",
+      "name": "CX_APPLEGPTK_LIBD3DSHARED_PATH",
+      "value": "${renderers}/d3dmetal/external/libd3dshared.dylib"
+    },
+    {
+      "type": "note",
+      "text": "Quit Battle.net and its Agent before the first launch, then press Play in Peat. This recipe disables Highball’s fiber mirror for Diablo IV so D3DMetal can read the correct macOS thread priority during graphics startup."
+    }
+  ],
+  "lastVerified": {
+    "date": "2026-12-23",
+    "engine": "x64-crossover26.3-r39",
+    "macos": "27.3",
+    "chip": "Apple M2 Max",
+    "result": "Diablo IV 3.3.1.74542 previously stopped before its first window during graphics startup. With HB_FIBER_MIRROR=0, a two-minute signed-out test with D3DMetal 4.0b4 and MSync reached FrontendStartup. macOS reported a visible 922 × 717 game window. Battle.net’s write-copy and large-address settings remained enabled. Gameplay remains untested."
+  }
+}

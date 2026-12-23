@@ -39,6 +39,47 @@ final class CompatibilityTests: XCTestCase {
         }
     }
 
+    private struct BlizzardRecipe: Decodable {
+        let kind: String
+        let engine, gameRenderer: String?
+        let steps: [Step]
+        struct Step: Decodable {
+            let type: String
+            let name, value: String?
+            let pin: Pin?
+            struct Pin: Decodable {
+                let environment: [String: String]?
+            }
+        }
+    }
+
+    func testBattleNetWineSettingsAreScopedToTheLauncher() throws {
+        let file = try CompatibilityResources.recipes.appending(path: "launchers/battle-net.json")
+        let recipe = try JSONDecoder().decode(BlizzardRecipe.self, from: Data(contentsOf: file))
+        let pin = try XCTUnwrap(recipe.steps.first { $0.type == "pin" }?.pin)
+        for key in ["WINE_SIMULATE_WRITECOPY", "WINE_LARGE_ADDRESS_AWARE"] {
+            XCTAssertEqual(pin.environment?[key], "1")
+            XCTAssertFalse(recipe.steps.contains { $0.type == "environment" && $0.name == key })
+        }
+        XCTAssertNil(pin.environment?["HB_FIBER_MIRROR"])
+        XCTAssertFalse(recipe.steps.contains { $0.type == "sync" })
+        XCTAssertNil(recipe.engine)
+    }
+
+    func testDiabloIVUsesPerGameSettingsAndLeavesTheLauncherToBattleNet() throws {
+        let file = try CompatibilityResources.recipes.appending(path: "games/diablo-iv.json")
+        let recipe = try JSONDecoder().decode(BlizzardRecipe.self, from: Data(contentsOf: file))
+        XCTAssertEqual(recipe.kind, "game")
+        XCTAssertEqual(recipe.gameRenderer, "d3dmetal")
+        XCTAssertTrue(recipe.steps.allSatisfy { $0.type == "environment" || $0.type == "note" })
+        let vars = recipe.steps.filter { $0.type == "environment" }
+        XCTAssertEqual(vars.count, 3)
+        XCTAssertEqual(vars.first { $0.name == "HB_FIBER_MIRROR" }?.value, "0")
+        XCTAssertEqual(vars.first { $0.name == "ROSETTA_ADVERTISE_AVX" }?.value, "1")
+        XCTAssertEqual(vars.first { $0.name == "CX_APPLEGPTK_LIBD3DSHARED_PATH" }?.value,
+                       "${renderers}/d3dmetal/external/libd3dshared.dylib")
+    }
+
     func testBundleContent() throws {
         let root = try CompatibilityResources.games.deletingLastPathComponent()
         for excluded in ["reports", "derived", "Scripts", "site", "anticheat.json"] {
