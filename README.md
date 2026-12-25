@@ -9,6 +9,7 @@ Game and launcher recipes, compatibility results and play reports for [Peat](htt
 | [recipes](recipes/) | Configuration steps for games, launchers and Windows dependencies |
 | [db/games](db/games/) | One curated entry per title with evidence and known issues |
 | [db/reports](db/reports/) | Individual play reports, stored as JSON Lines |
+| [db/steam-art.json](db/steam-art.json) | Alternate Steam headers for games missing their standard image, maintained with [steam-art.py](Scripts/steam-art.py) |
 | [db/derived](db/derived/) | Compatibility predictions derived from ProtonDB |
 | [db/anticheat.json](db/anticheat.json) | Anti-cheat information with its [source notice](db/anticheat.LICENSE) |
 

@@ -82,7 +82,7 @@ final class CompatibilityTests: XCTestCase {
 
     func testBundleContent() throws {
         let root = try CompatibilityResources.games.deletingLastPathComponent()
-        for excluded in ["reports", "derived", "Scripts", "site", "anticheat.json"] {
+        for excluded in ["reports", "derived", "Scripts", "site", "steam-art.json", "anticheat.json"] {
             XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(excluded).path))
         }
         var recipes: [String: Recipe] = [:]

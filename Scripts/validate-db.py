@@ -82,6 +82,35 @@ for f in glob.glob("db/games/*.json"):
     if a in seen_appids: errors.append(f"{f}: steam_appid {a} is already used by {seen_appids[a]}")
     seen_appids[a] = f
 
+# db/steam-art.json (optional, written by Scripts/steam-art.py) maps a Steam app id to the header
+# picture Steam serves for games whose legacy cdn.cloudflare.steamstatic.com header.jpg is a 404
+# (highball-db#1769). The website reads it as an object of id strings to https links, so anything
+# else would put a broken or foreign picture on a game's page.
+ART = "db/steam-art.json"
+STEAM_ART_LINK = r"https://[a-z0-9-]+(\.[a-z0-9-]+)*\.steamstatic\.com/[A-Za-z0-9._~%/-]+"
+try:
+    art = json.load(open(ART))
+except FileNotFoundError:
+    art = {}
+except ValueError as e:
+    errors.append(f"{ART}: not valid JSON ({e})")
+    art = {}
+if not isinstance(art, dict):
+    errors.append(f"{ART}: must be a JSON object from app id to link, not a {type(art).__name__}")
+    art = {}
+row_appids = {str(a) for a in seen_appids}
+for k, v in art.items():
+    if not re.fullmatch(r"[0-9]+", k):
+        errors.append(f"{ART}: key {k!r} must be a Steam app id written in digits")
+    elif k not in row_appids:
+        errors.append(f"{ART}: {k} is not the steam_appid of any db/games row")
+    # A whole-string match, not a URL parser: urlsplit reads 'https://evil.example\@x.steamstatic.com/a.jpg'
+    # as host x.steamstatic.com while browsers load it from evil.example. This refuses user parts,
+    # backslashes, ports, queries, quotes and whitespace. Scripts/steam-art.py writes only links it matches.
+    ok = isinstance(v, str) and re.fullmatch(STEAM_ART_LINK, v) is not None
+    if not ok:
+        errors.append(f"{ART}: {k}: the link must be a plain https link on a lowercase *.steamstatic.com host, with no user part, port, query or backslash, not {v!r}")
+
 recipe_engines = {}
 recipe_kinds = {}
 recipe_requirements = {}
