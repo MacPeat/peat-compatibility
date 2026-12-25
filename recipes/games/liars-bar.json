@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "liars-bar",
   "kind": "game",
   "title": "Liar's Bar",
@@ -10,7 +11,7 @@
   "steps": [
     {
       "type": "note",
-      "text": "Microsoft's core fonts, which the leaderboards and ranked games need: without them the leaderboards stopped working and ranked games could not be played, and the reporter of highball-db#1987 had everything working after installing the fonts. Nothing else in the environment changes."
+      "text": "Installs Microsoft’s core fonts in this environment. Icelino reported that this restored the leaderboards and ranked play in Liar’s Bar (highball-db#1987)."
     }
   ],
   "knownIssues": [],
