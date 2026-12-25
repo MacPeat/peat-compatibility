@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "liars-bar",
+  "kind": "game",
+  "title": "Liar's Bar",
+  "requires": [
+    "steam",
+    "corefonts"
+  ],
+  "renderer": null,
+  "steps": [
+    {
+      "type": "note",
+      "text": "Installs Microsoft’s core fonts in this environment. Icelino reported that this restored the leaderboards and ranked play in Liar’s Bar (highball-db#1987)."
+    }
+  ],
+  "knownIssues": [],
+  "lastVerified": null
+}

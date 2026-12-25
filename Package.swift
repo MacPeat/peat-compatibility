@@ -9,7 +9,7 @@ let package = Package(
         .target(
             name: "PeatCompatibility",
             path: ".",
-            exclude: ["Scripts", "Tests", "README.md", "LICENSE", "db/reports", "db/derived", "db/anticheat.json", "db/anticheat.LICENSE", "db/LICENSE"],
+            exclude: ["Scripts", "Tests", "README.md", "LICENSE", "db/reports", "db/derived", "db/steam-art.json", "db/anticheat.json", "db/anticheat.LICENSE", "db/LICENSE"],
             sources: ["Sources"],
             resources: [.copy("recipes"), .copy("db/games")]
         ),

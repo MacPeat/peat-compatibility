@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: MacPeat/Peat
-          ref: ae40724ce54d8079ff29142c5b5a88f31e0e5da2
+          ref: 3717362a496b2584184c00af12eef78063e0178a
           path: .peat
           sparse-checkout: |
             Packages/PeatCatalog

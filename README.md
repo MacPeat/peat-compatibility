@@ -9,14 +9,15 @@ Game and launcher recipes, compatibility results and play reports for [Peat](htt
 | [recipes](recipes/) | Configuration steps for games, launchers and Windows dependencies |
 | [db/games](db/games/) | One curated entry per title with evidence and known issues |
 | [db/reports](db/reports/) | Individual play reports, stored as JSON Lines |
+| [db/steam-art.json](db/steam-art.json) | Alternate Steam headers for games missing their standard image, maintained with [steam-art.py](Scripts/steam-art.py) |
 | [db/derived](db/derived/) | Compatibility predictions derived from ProtonDB |
 | [db/anticheat.json](db/anticheat.json) | Anti-cheat information with its [source notice](db/anticheat.LICENSE) |
 
 ## Contribute a recipe
 
-Use the [Peat recipe v1 schema](https://github.com/MacPeat/Peat/blob/ae40724ce54d8079ff29142c5b5a88f31e0e5da2/schemas/recipe-v1.schema.json). Start with **Settings → Recipes → … → Export Recipe…** or `peat recipe export <id>`. Keep `"schemaVersion": 1` and the existing game ID. Record what you tested. Validate the file with `peat recipe validate <file.json>` and review it in [Peat’s import flow](https://github.com/MacPeat/Peat/blob/ae40724ce54d8079ff29142c5b5a88f31e0e5da2/docs/recipe.md) before submitting it.
+Use the [Peat recipe v1 schema](https://github.com/MacPeat/Peat/blob/3717362a496b2584184c00af12eef78063e0178a/schemas/recipe-v1.schema.json). Start with **Settings → Recipes → … → Export Recipe…** or `peat recipe export <id>`. Keep `"schemaVersion": 1` and the existing game ID. Record what you tested. Validate the file with `peat recipe validate <file.json>` and review it in [Peat’s import flow](https://github.com/MacPeat/Peat/blob/3717362a496b2584184c00af12eef78063e0178a/docs/recipe.md) before submitting it.
 
-The recipe’s `engine` and optional `previewRoute.engine` select profiles in [Peat’s local Swift package](https://github.com/MacPeat/Peat/tree/ae40724ce54d8079ff29142c5b5a88f31e0e5da2/Packages/PeatCatalog). An installer step selects a [catalog package](https://github.com/MacPeat/Peat/blob/ae40724ce54d8079ff29142c5b5a88f31e0e5da2/Packages/PeatCatalog/packages/installers.json) by ID. A simplified Steam step looks like this.
+The recipe’s `engine` and optional `previewRoute.engine` select profiles in [Peat’s local Swift package](https://github.com/MacPeat/Peat/tree/3717362a496b2584184c00af12eef78063e0178a/Packages/PeatCatalog). An installer step selects a [catalog package](https://github.com/MacPeat/Peat/blob/3717362a496b2584184c00af12eef78063e0178a/Packages/PeatCatalog/packages/installers.json) by ID. A simplified Steam step looks like this.
 
 ```json
 { "type": "installer", "package": "steam", "label": "SteamSetup", "arguments": ["/S"] }
@@ -28,7 +29,7 @@ The catalog owns download URLs and checksums. Peat resolves those references in 
 
 Set `gameRenderer` on a `"kind": "game"` recipe whose `id` matches the game record. Pick a mode the selected profile supports (`dxmt`, `d3dmetal`, `dxvk`, `vkd3d` or `wined3d`). A one-time launch choice takes precedence, followed by the player's **Mode for this game** setting, then the recipe. A game with `nativeVulkan` set to `true` ignores this field. Reapply the recipe without `gameRenderer` to clear its choice.
 
-The top-level `renderer` suggests an environment default. Omit the `renderer` step for a game-only fix because that step changes the entire environment.
+The top-level `renderer` suggests an environment default. A route with `gameRenderer` cannot also include a `renderer` step, which changes the whole environment. A preview route inherits `gameRenderer` unless it names its own renderer.
 
 ## Validate changes
 
