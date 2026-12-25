@@ -30,7 +30,7 @@ final class CompatibilityTests: XCTestCase {
         let steps: [Step]
         let previewRoute: Preview?
         struct Preview: Decodable {
-            let gameRenderer: String?
+            let renderer, gameRenderer: String?
             let steps: [Step]?
         }
         struct Step: Decodable {
@@ -94,8 +94,15 @@ final class CompatibilityTests: XCTestCase {
                 XCTAssertEqual(recipe.kind, kind, file.path)
                 XCTAssertEqual(file.lastPathComponent, recipe.id + ".json")
                 XCTAssertFalse(recipe.steps.isEmpty, recipe.id)
-                for mode in [recipe.gameRenderer, recipe.previewRoute?.gameRenderer].compactMap({ $0 }) {
+                var routes = [(recipe.gameRenderer, recipe.steps)]
+                if let preview = recipe.previewRoute {
+                    let inherited = preview.renderer == nil ? recipe.gameRenderer : nil
+                    routes.append((preview.gameRenderer ?? inherited, try XCTUnwrap(preview.steps)))
+                }
+                for (choice, steps) in routes {
+                    guard let mode = choice else { continue }
                     XCTAssertEqual(kind, "game", recipe.id)
+                    XCTAssertFalse(steps.contains { $0.type == "renderer" }, recipe.id)
                     XCTAssertTrue(["dxmt", "d3dmetal", "dxvk", "vkd3d", "wined3d", "mullion", "winemetalgl"].contains(mode), recipe.id)
                     let row = try CompatibilityResources.games.appending(path: recipe.id + ".json")
                     XCTAssertEqual(try decoder.decode(Game.self, from: Data(contentsOf: row)).id, recipe.id)

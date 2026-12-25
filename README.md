@@ -29,7 +29,7 @@ The catalog owns download URLs and checksums. Peat resolves those references in 
 
 Set `gameRenderer` on a `"kind": "game"` recipe whose `id` matches the game record. Pick a mode the selected profile supports (`dxmt`, `d3dmetal`, `dxvk`, `vkd3d` or `wined3d`). A one-time launch choice takes precedence, followed by the player's **Mode for this game** setting, then the recipe. A game with `nativeVulkan` set to `true` ignores this field. Reapply the recipe without `gameRenderer` to clear its choice.
 
-The top-level `renderer` suggests an environment default. Omit the `renderer` step for a game-only fix because that step changes the entire environment.
+The top-level `renderer` suggests an environment default. A route with `gameRenderer` cannot also include a `renderer` step, which changes the whole environment. A preview route inherits `gameRenderer` unless it names its own renderer.
 
 ## Validate changes
 

@@ -138,7 +138,13 @@ for f in glob.glob("recipes/*/*.json"):
         engine = route.get("engine")
         if catalog and engine is not None and engine not in profiles:
             errors.append(f"{f}: unknown profile {engine}")
+        # Peat's preview inherits the game's mode unless it names its own renderer.
+        game_mode = route.get("gameRenderer")
+        if route is not d and route.get("renderer") is None:
+            game_mode = game_mode or d.get("gameRenderer")
         for step in route.get("steps") or []:
+            if game_mode is not None and step.get("type") == "renderer":
+                errors.append(f"{f}: gameRenderer cannot be combined with a renderer step")
             if step.get("type") != "installer":
                 continue
             key = step.get("package")
